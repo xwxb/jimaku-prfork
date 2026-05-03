@@ -4,6 +4,24 @@ const escapedRegex = /[-\/\\^$*+?.()|[\]{}]/g;
 const escapeRegex = (e) => e.replace(escapedRegex, '\\$&');
 const MIN_SCORE = -1500;
 
+// One-time search index: built after parseEntryObjects() populates data-* attributes.
+// Avoids re-querying the DOM on every keystroke.
+let searchIndex = [];
+
+function buildSearchIndex() {
+  searchIndex = Array.from(document.querySelectorAll('.entry')).map(el => ({
+    el,
+    name: el.dataset.name,
+    japaneseName: el.dataset.japaneseName ?? null,
+    englishName: el.dataset.englishName ?? null,
+    anilistId: el.dataset.anilistId != null ? parseInt(el.dataset.anilistId, 10) : null,
+    tmdbId: el.dataset.tmdbId ?? null,
+    // Cache children so CSS order can be set without re-querying the DOM.
+    // .entry uses display:contents so its children are the actual CSS Grid items.
+    children: Array.from(el.children),
+  }));
+}
+
 function __score(haystack, query) {
   let result = fuzzysort.single(__normalizeString(query), __normalizeString(haystack));
   return result?.score == null ? MIN_SCORE : result.score;
@@ -167,36 +185,34 @@ class TableSorter {
   }
 }
 
-let previousEntryOrder = null;
-
 function resetSearchFilter() {
   if (filterElement.value.length === 0) {
     filterElement.focus();
   }
 
-  let entries = [...document.querySelectorAll('.entry')];
-  if (entries.length !== 0) {
-    let parentNode = entries[0].parentNode;
-    entries.forEach(e => e.classList.remove('hidden'));
-    if (previousEntryOrder !== null) {
-      previousEntryOrder.forEach(e => parentNode.appendChild(e));
-      previousEntryOrder = null;
-    }
-  }
+  // Clear CSS order and visibility set during search. DOM order (e.g. from TableSorter)
+  // is preserved because we never physically moved any nodes.
+  searchIndex.forEach(({ el, children }) => {
+    el.classList.remove('hidden');
+    children.forEach(child => { child.style.order = ''; });
+  });
 
   filterElement.value = "";
   document.dispatchEvent(new CustomEvent('entries-filtered'));
 }
 
-function __scoreByName(el, query) {
-  let total = __score(el.dataset.name, query);
-  let native = el.dataset.japaneseName;
-  if (native !== null) {
-    total = Math.max(total, __score(native, query));
+function __scoreByName(item, query) {
+  let total = __score(item.name, query);
+  // For pure numeric queries (e.g. "26"), also try episode notation (e.g. "e26")
+  // so that "S01E26" style filenames match consistently with "- 26 " style
+  if (/^\d+$/.test(query)) {
+    total = Math.max(total, __score(item.name, `e${query}`));
   }
-  let english = el.dataset.englishName;
-  if (english !== null) {
-    total = Math.max(total, __score(english, query));
+  if (item.japaneseName !== null) {
+    total = Math.max(total, __score(item.japaneseName, query));
+  }
+  if (item.englishName !== null) {
+    total = Math.max(total, __score(item.englishName, query));
   }
   return total;
 }
@@ -207,55 +223,54 @@ function filterEntries(query) {
     return;
   }
 
-  let entries = [...document.querySelectorAll('.entry')];
-  // Save the previous file order so it can be reset when we're done filtering
-  if (previousEntryOrder === null) {
-    previousEntryOrder = entries;
-  }
+  if (searchIndex.length === 0) return;
 
-  if (entries.length === 0) {
-    return;
-  }
+  const anilistId = getAnilistId(query);
+  const tmdb = getTmdbId(query);
+  let mapped;
 
-  let parentNode = entries[0].parentNode;
-  let anilistId = getAnilistId(query);
-  let tmdb = getTmdbId(query);
-  let mapped = [];
   if (anilistId !== null) {
-    mapped = entries.map(e => {
-      let id = e.dataset.anilistId;
-      return {
-        entry: e,
-        score: id !== null && parseInt(id, 10) === anilistId ? 0 : MIN_SCORE,
-      };
-    });
+    mapped = searchIndex.map(item => ({
+      item,
+      score: item.anilistId !== null && item.anilistId === anilistId ? 0 : MIN_SCORE,
+    }));
   } else if (tmdb !== null) {
-    let tmdbId = `${tmdb.type}:${tmdb.id}`;
-    mapped = entries.map(e => {
-      let id = e.dataset.tmdbId;
-      return {
-        entry: e,
-        score: id !== null && id == tmdbId ? 0 : MIN_SCORE,
-      };
-    });
+    const tmdbId = `${tmdb.type}:${tmdb.id}`;
+    mapped = searchIndex.map(item => ({
+      item,
+      score: item.tmdbId !== null && item.tmdbId === tmdbId ? 0 : MIN_SCORE,
+    }));
   } else {
-    mapped = entries.map(e => {
-      return {
-        entry: e,
-        score: __scoreByName(e, query),
-      };
-    })
+    mapped = searchIndex.map(item => ({
+      item,
+      score: __scoreByName(item, query),
+    }));
   }
 
-  mapped.sort((a, b) => b.score - a.score).forEach(el => {
-    el.entry.classList.toggle('hidden', el.score <= MIN_SCORE);
-    parentNode.appendChild(el.entry);
-  });
+  // Score and sort entirely in memory — no DOM reads.
+  mapped.sort((a, b) => b.score - a.score);
+
+  // Apply visibility and CSS order without physically moving DOM nodes.
+  // Since .entry uses display:contents, we set order on its children (the actual
+  // CSS Grid items). The .table-headers row keeps its default order:0 and always
+  // appears first because it precedes all entries in source order.
+  let visibleRank = 0;
+  for (const { item, score } of mapped) {
+    const hidden = score <= MIN_SCORE;
+    item.el.classList.toggle('hidden', hidden);
+    if (!hidden) {
+      const rank = visibleRank++;
+      for (const child of item.children) {
+        child.style.order = rank;
+      }
+    }
+  }
 
   document.dispatchEvent(new CustomEvent('entries-filtered'));
 }
 
 parseEntryObjects();
+buildSearchIndex();
 changeModifiedToRelative();
 localizeHoverOverDates();
 processBookmarkButtons();
