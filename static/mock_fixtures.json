@@ -1,0 +1,72 @@
+[
+  {
+    "path": "mock_subtitles/Shingeki no Kyojin",
+    "original_name": "Shingeki no Kyojin",
+    "last_updated_at": 1700000000,
+    "anilist_id": 16498,
+    "title": { "romaji": "Shingeki no Kyojin", "english": "Attack on Titan", "native": "進撃の巨人" }
+  },
+  {
+    "path": "mock_subtitles/Kimetsu no Yaiba",
+    "original_name": "Kimetsu no Yaiba",
+    "last_updated_at": 1710000000,
+    "anilist_id": 101922,
+    "title": { "romaji": "Kimetsu no Yaiba", "english": "Demon Slayer", "native": "鬼滅の刃" }
+  },
+  {
+    "path": "mock_subtitles/Spy x Family",
+    "original_name": "Spy x Family",
+    "last_updated_at": 1715000000,
+    "anilist_id": 142838,
+    "title": { "romaji": "Spy x Family", "english": "Spy x Family", "native": "SPY×FAMILY" }
+  },
+  {
+    "path": "mock_subtitles/Fullmetal Alchemist Brotherhood",
+    "original_name": "Fullmetal Alchemist Brotherhood",
+    "last_updated_at": 1690000000,
+    "anilist_id": 5114,
+    "title": { "romaji": "Fullmetal Alchemist: Brotherhood", "english": "Fullmetal Alchemist: Brotherhood", "native": "鋼の錬金術師 FULLMETAL ALCHEMIST" }
+  },
+  {
+    "path": "mock_subtitles/Bocchi the Rock",
+    "original_name": "Bocchi the Rock",
+    "last_updated_at": 1705000000,
+    "anilist_id": 130003,
+    "title": { "romaji": "Bocchi the Rock!", "english": "Bocchi the Rock!", "native": "ぼっち・ざ・ろっく！" }
+  },
+  {
+    "path": "mock_subtitles/Vinland Saga",
+    "original_name": "Vinland Saga",
+    "last_updated_at": 1695000000,
+    "anilist_id": 101348,
+    "title": { "romaji": "Vinland Saga", "english": "Vinland Saga", "native": "ヴィンランド・サガ" }
+  },
+  {
+    "path": "mock_subtitles/Neon Genesis Evangelion",
+    "original_name": "Neon Genesis Evangelion",
+    "last_updated_at": 1680000000,
+    "anilist_id": 30,
+    "title": { "romaji": "Neon Genesis Evangelion", "english": "Neon Genesis Evangelion", "native": "新世紀エヴァンゲリオン" }
+  },
+  {
+    "path": "mock_subtitles/Chainsaw Man",
+    "original_name": "Chainsaw Man",
+    "last_updated_at": 1700500000,
+    "anilist_id": 127230,
+    "title": { "romaji": "Chainsaw Man", "english": "Chainsaw Man", "native": "チェンソーマン" }
+  },
+  {
+    "path": "mock_subtitles/Mushishi",
+    "original_name": "Mushishi",
+    "last_updated_at": 1670000000,
+    "anilist_id": 457,
+    "title": { "romaji": "Mushishi", "english": "Mushishi", "native": "蟲師" }
+  },
+  {
+    "path": "mock_subtitles/Hunter x Hunter 2011",
+    "original_name": "Hunter x Hunter 2011",
+    "last_updated_at": 1688000000,
+    "anilist_id": 11061,
+    "title": { "romaji": "Hunter x Hunter", "english": "Hunter x Hunter", "native": "HUNTER×HUNTER" }
+  }
+]
